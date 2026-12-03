@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#17382b" />
+  <title>写信给圣诞老人 · 北极村圣诞邮局</title>
+  <meta name="description" content="给圣诞老人写封信，他会回信给你。生成专属复古圣诞信纸卡片，珍藏这一年的温暖与心愿。" />
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <!-- 背景飘雪画布（轻量不挡交互） -->
+  <canvas id="snowCanvas" class="snow-canvas" aria-hidden="true"></canvas>
+
+  <div class="page-shell">
+    <!-- 顶部栏：圣诞倒计时 + 历史信件快捷入口 -->
+    <header class="top-bar">
+      <div class="countdown-pill" id="countdownBanner" role="status" aria-live="polite">
+        <span class="countdown-icon" aria-hidden="true">🎄</span>
+        <span id="countdownText">距离圣诞节还有 -- 天</span>
+      </div>
+      <button type="button" class="history-jump-btn" id="jumpHistoryBtn" aria-label="查看我的历史信件">
+        <span>📬 我的信件</span>
+        <span class="count-badge" id="historyCountBadge">0</span>
+      </button>
+    </header>
+
+    <!-- 每日圣诞冷知识彩蛋区 -->
+    <section class="trivia-card" aria-label="圣诞冷知识">
+      <div class="trivia-header">
+        <span class="trivia-tag">🎁 每日圣诞冷知识 <em id="triviaIndex"></em></span>
+        <button type="button" class="trivia-next-btn" id="nextTriviaBtn" title="换一条冷知识">换一条 ↻</button>
+      </div>
+      <p class="trivia-content" id="triviaText">正在翻开北极村百科全书……</p>
+    </section>
+
+    <!-- 主视觉标题与一句话玩法 -->
+    <section class="hero-header">
+      <div class="hero-emblem" aria-hidden="true">🎅✨</div>
+      <h1 class="hero-title">写信给圣诞老人</h1>
+      <p class="hero-subtitle">给圣诞老人写封信，他会回信给你。</p>
+    </section>
+
+    <main class="main-content">
+      <!-- 1. 写信表单区 -->
+      <section class="panel-card write-section" id="writeSection" aria-labelledby="writeHeading">
+        <div class="section-head">
+          <h2 id="writeHeading" class="section-title">✉️ 投递你的冬日来信</h2>
+          <div class="quick-actions">
+            <button type="button" class="text-link-btn" id="fillDemoBtn">填入示例</button>
+            <span class="divider-dot" aria-hidden="true">·</span>
+            <button type="button" class="text-link-btn muted" id="resetFormBtn">清空</button>
+          </div>
+        </div>
+
+        <form id="letterForm" novalidate>
+          <!-- 字段 1：你的名字 -->
+          <div class="form-group">
+            <label for="fieldName" class="form-label">
+              你的名字 <span class="req-mark">*</span>
+            </label>
+            <p class="field-guide">圣诞老人该怎么在回信开头称呼你呢？</p>
+            <input
+              type="text"
+              id="fieldName"
+              name="name"
+              class="form-control"
+              maxlength="20"
+              placeholder="示例：小明 / 阿梨 / 努力生活的大学生"
+              required
+            />
+          </div>
+
+          <!-- 字段 2：今年最想对圣诞老人说的话 -->
+          <div class="form-group">
+            <label for="fieldMessage" class="form-label">今年最想对圣诞老人说的话</label>
+            <p class="field-guide">不管是悄悄话、小感慨还是碎碎念，都可以放心告诉我。</p>
+            <textarea
+              id="fieldMessage"
+              name="message"
+              class="form-control"
+              rows="2"
+              maxlength="120"
+              placeholder="示例：今年虽然过得忙忙碌碌，但我一直有在认真往前走！"
+            ></textarea>
+          </div>
+
+          <!-- 字段 3：今年最开心的事 -->
+          <div class="form-group">
+            <label for="fieldHappiest" class="form-label">今年最开心的事</label>
+            <p class="field-guide">哪怕是一顿热火锅、一场晚霞，也是闪闪发光的珍贵瞬间。</p>
+            <input
+              type="text"
+              id="fieldHappiest"
+              name="happiest"
+              class="form-control"
+              maxlength="80"
+              placeholder="示例：秋天和室友去操场吹晚风，吃到了超甜的烤红薯"
+            />
+          </div>
+
+          <!-- 字段 4：今年最难的事 -->
+          <div class="form-group">
+            <label for="fieldHardest" class="form-label">今年最难的事</label>
+            <p class="field-guide">那些咬紧牙关熬过来的时刻，写下来心事就会轻一点。</p>
+            <input
+              type="text"
+              id="fieldHardest"
+              name="hardest"
+              class="form-control"
+              maxlength="80"
+              placeholder="示例：一个人准备大考，每天早起背书背到自我怀疑"
+            />
+          </div>
+
+          <!-- 字段 5：最想要的圣诞礼物 -->
+          <div class="form-group">
+            <label for="fieldGift" class="form-label">
+              最想要的圣诞礼物 <span class="req-mark">*</span>
+            </label>
+            <p class="field-guide">如果床头的圣诞袜能装下一份小期待，你最希望是什么？</p>
+            <input
+              type="text"
+              id="fieldGift"
+              name="gift"
+              class="form-control"
+              maxlength="40"
+              placeholder="示例：一副耳机 / 一场不设闹钟的好觉"
+              required
+            />
+          </div>
+
+          <!-- 字段 6：一个圣诞愿望 -->
+          <div class="form-group">
+            <label for="fieldWish" class="form-label">
+              一个圣诞愿望 <span class="req-mark">*</span>
+            </label>
+            <p class="field-guide">对着北极星许个愿吧，把温柔的好运攒进新的一年。</p>
+            <input
+              type="text"
+              id="fieldWish"
+              name="wish"
+              class="form-control"
+              maxlength="50"
+              placeholder="示例：考研上岸，家人朋友平平安安"
+              required
+            />
+          </div>
+
+          <!-- 可选 DeepSeek API Key 配置折叠区 -->
+          <details class="api-Collapse" id="apiDetails">
+            <summary class="api-summary">
+              <span>🔑 可选设置：使用 DeepSeek AI 生成回信（不填默认免费收信）</span>
+              <span class="api-status-dot" id="apiStatusTag">当前：内置回信</span>
+            </summary>
+            <div class="api-body">
+              <p class="api-hint">
+                默认使用零成本内置模板引擎，无需任何配置即可完整收信。若填入你自己的 DeepSeek API Key，将为你实时创作回信（Key 仅保存在你的浏览器本地）。
+              </p>
+              <div class="api-input-row">
+                <input
+                  type="password"
+                  id="deepseekKeyInput"
+                  class="form-control api-input"
+                  autocomplete="off"
+                  placeholder="选填：粘贴 DeepSeek API Key (sk-...)"
+                />
+                <button type="button" class="btn-secondary btn-compact" id="toggleKeyVisBtn">显示</button>
+                <button type="button" class="btn-secondary btn-compact" id="clearKeyBtn">清除</button>
+              </div>
+            </div>
+          </details>
+
+          <p class="form-error" id="formErrorMsg" role="alert" hidden></p>
+
+          <button type="submit" class="btn-primary btn-large submit-btn" id="sendLetterBtn">
+            <span class="btn-icon" aria-hidden="true">📮</span>
+            <span>寄出</span>
+          </button>
+        </form>
+      </section>
+
+      <!-- 2. 圣诞老人回信 & 3. 信纸卡片区域（寄出后或查看历史时展示） -->
+      <section class="reply-wrapper" id="replySection" hidden aria-labelledby="replyHeading">
+        <!-- 回信正文卡片 -->
+        <div class="panel-card reply-card">
+          <div class="reply-top-bar">
+            <span class="reply-badge" id="replyBadge">🕯️ 温情治愈 · 北极村回信</span>
+            <span class="engine-tag" id="engineSourceTag">北极邮局盖章</span>
+          </div>
+
+          <h2 id="replyHeading" class="sr-only">来自圣诞老人的回信</h2>
+
+          <!-- 回信正文 -->
+          <article class="reply-body-text" id="replyTextContent"></article>
+
+          <!-- 落款与手写体签名效果 -->
+          <div class="reply-signature-block">
+            <div class="handwritten-sig" aria-hidden="true">
+              <svg viewBox="0 0 240 58" class="sig-svg" focusable="false">
+                <path
+                  class="sig-stroke"
+                  d="M16 42 C22 18, 42 12, 48 24 C53 34, 30 47, 22 44 C36 46, 58 34, 65 27 C69 23, 62 39, 71 39 C78 39, 83 28, 88 28 C92 28, 91 39, 98 39 C106 39, 112 20, 116 15 C113 26, 111 39, 119 39 C126 39, 132 29, 138 30 C143 31, 139 40, 148 39 M106 25 L126 23 M162 20 C150 18, 144 38, 158 41 C170 43, 180 28, 185 16 C181 28, 179 40, 187 40 C194 40, 199 31, 204 31 C208 31, 207 40, 214 40 C221 40, 226 32, 232 34"
+                />
+              </svg>
+            </div>
+            <p class="signature-caption">圣诞老人 · 北极村</p>
+          </div>
+
+          <!-- 温和拦截引导重写按钮（仅在触发不当内容提示时显示） -->
+          <div id="rewriteGuideBox" class="rewrite-guide-box" hidden>
+            <button type="button" class="btn-primary btn-large" id="backToRewriteBtn">
+              ✏️ 返回修改并重新写信
+            </button>
+          </div>
+
+          <!-- 正常回信操作：换一种语气 -->
+          <div id="toneSwitchBox" class="tone-switch-box">
+            <div class="tone-header-row">
+              <span class="tone-label">切换回信语气：</span>
+              <button type="button" class="cycle-tone-btn" id="cycleToneBtn">
+                🔄 换一种语气
+              </button>
+            </div>
+            <div class="tone-pills" role="group" aria-label="选择回信语气">
+              <button type="button" class="tone-pill active" data-tone="warm">🕯️ 温情</button>
+              <button type="button" class="tone-pill" data-tone="humorous">🦌 幽默</button>
+              <button type="button" class="tone-pill" data-tone="funny">🤣 搞笑</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. 精美信纸卡片预览与保存区 -->
+        <div class="panel-card card-studio" id="cardStudioBox">
+          <div class="section-head">
+            <h3 class="section-title">🖼️ 专属圣诞信纸卡片</h3>
+            <span class="section-sub">可保存分享至朋友圈</span>
+          </div>
+
+          <!-- 3种信纸款式切换 -->
+          <div class="theme-selector" role="radiogroup" aria-label="选择信纸款式">
+            <button type="button" class="theme-btn active" data-theme="classic-red">
+              <span class="swatch swatch-red" aria-hidden="true"></span>
+              <span>经典红</span>
+            </button>
+            <button type="button" class="theme-btn" data-theme="snow-blue">
+              <span class="swatch swatch-blue" aria-hidden="true"></span>
+              <span>雪夜蓝</span>
+            </button>
+            <button type="button" class="theme-btn" data-theme="vintage-kraft">
+              <span class="swatch swatch-kraft" aria-hidden="true"></span>
+              <span>复古牛皮纸</span>
+            </button>
+          </div>
+
+          <!-- 高清 Canvas 信纸卡片实时预览 -->
+          <div class="canvas-preview-frame">
+            <canvas id="stationeryCanvas" class="stationery-canvas" aria-label="圣诞老人回信信纸卡片预览"></canvas>
+          </div>
+
+          <!-- 保存图片与再写一封大按钮 -->
+          <div class="card-action-stack">
+            <button type="button" class="btn-gold btn-large" id="downloadCardBtn">
+              <span class="btn-icon" aria-hidden="true">💾</span>
+              <span>保存图片</span>
+            </button>
+            <button type="button" class="btn-outline btn-large" id="writeAnotherBtn">
+              ✍️ 再给圣诞老人写一封
+            </button>
+          </div>
+          <p class="save-tip" id="saveFeedbackTip">点击“保存图片”即可下载高清 PNG 信纸卡片</p>
+        </div>
+      </section>
+
+      <!-- 4. 我的信件（历史记录，最多保留20封） -->
+      <section class="panel-card history-section" id="historySection" aria-labelledby="historyHeading">
+        <div class="section-head">
+          <div>
+            <h2 id="historyHeading" class="section-title">📬 我的信件</h2>
+            <p class="section-desc">按时间倒序保存在当前浏览器，最多保留最近 20 封</p>
+          </div>
+        </div>
+
+        <div id="historyEmptyState" class="empty-history">
+          <div class="empty-icon" aria-hidden="true">🛷</div>
+          <p>你的圣诞信箱还是空的，快写下今年的第一封信吧～</p>
+        </div>
+
+        <ul id="historyList" class="history-list" hidden></ul>
+      </section>
+    </main>
+
+    <!-- 全站安全与隐私声明页脚 -->
+    <footer class="site-footer">
+      <p class="privacy-notice">
+        本页面为娱乐互动，圣诞老人回信由程序生成，不会真的寄送礼物。你的信件只保存在你自己的浏览器里，不会上传到任何服务器。
+      </p>
+    </footer>
+  </div>
+
+  <!-- 寄信飞走动画遮罩层 -->
+  <div class="sending-overlay" id="sendingOverlay" hidden aria-live="assertive">
+    <div class="sending-stage">
+      <div class="flying-envelope" id="flyingEnvelope" aria-hidden="true">
+        <div class="env-back"></div>
+        <div class="env-letter">To: Santa</div>
+        <div class="env-front"></div>
+        <div class="env-flap"></div>
+        <div class="env-seal">★</div>
+      </div>
+      <p class="sending-title" id="sendingStatusText">信封已盖上火漆印，正乘着风雪飞往北极村……</p>
+      <p class="sending-sub">驯鹿鲁道夫正在点亮红鼻子迎接你的来信</p>
+    </div>
+  </div>
+
+  <!-- 手机端长按保存图片预览弹层（兼容部分内置浏览器限制直接下载） -->
+  <div class="img-modal" id="imgPreviewModal" hidden role="dialog" aria-modal="true" aria-label="长按保存信纸图片">
+    <div class="img-modal-inner">
+      <div class="img-modal-bar">
+        <span>📱 若未自动下载，请长按下方图片保存到相册</span>
+        <button type="button" class="modal-close-btn" id="closeModalBtn" aria-label="关闭预览">✕</button>
+      </div>
+      <img id="modalPreviewImg" alt="来自圣诞老人的信纸卡片" class="modal-card-img" />
+    </div>
+  </div>
+
+  <!-- 轻量 Toast 提示 -->
+  <div class="toast-msg" id="toastMsg" role="status" aria-live="polite" hidden></div>
+
+  <script src="./js/data.js"></script>
+  <script src="./js/card.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
